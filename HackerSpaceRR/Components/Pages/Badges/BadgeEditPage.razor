@@ -3,6 +3,7 @@
 @page "/badge-edit/{Id:guid}"
 @rendermode InteractiveServer
 @inject IBadgesDAL BadgesDAL
+@inject IEvaluatorsDAL EvaluatorsDAL
 @inject NavigationManager Navigation
 
 <PageTitle>@heading</PageTitle>
@@ -38,6 +39,29 @@ else
             <label class="form-check-label" for="isVisible">Is Visible</label>
         </div>
 
+        <fieldset class="mb-3">
+            <legend>Evaluators for this badge</legend>
+            <ul>
+                @foreach (var item in badge.Evaluators)
+                {
+                    <li>@item.Name
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                @onclick="() => badge.Evaluators.Remove(item)">Remove</button>
+                    </li>
+                }
+            </ul>
+            <label>Select evaluator
+                <select class="form-select" @bind="selectedId">
+                    <option value="@Guid.Empty">Choose evaluator</option>
+                    @foreach (var option in choices.Where(x => !badge.Evaluators.Any(y => y.Id == x.Id)))
+                    {
+                        <option value="@option.Id">@option.Name</option>
+                    }
+                </select>
+            </label>
+            <button type="button" class="btn btn-secondary" @onclick="AddAssignment">Add evaluator</button>
+        </fieldset>
+
         <button class="btn btn-primary" type="submit">@(Id.HasValue ? "Save Badge" : "Create Badge")</button>
     </EditForm>
 }
@@ -48,6 +72,16 @@ else
     [Parameter]
     public Guid? Id { get; set; }
 
+    private List<Evaluator> choices = [];
+    private Guid selectedId;
+    private void AddAssignment()
+    {
+        var choice = choices.FirstOrDefault(x => x.Id == selectedId);
+        if (badge is not null && choice is not null && !badge.Evaluators.Any(x => x.Id == choice.Id))
+            badge.Evaluators.Add(choice);
+        selectedId = Guid.Empty;
+    }
+
     private Badge? badge;
     private string? message;
     private string heading => Id.HasValue ? "Edit Badge" : "Create Badge";
@@ -56,6 +90,8 @@ else
     {
         badge = null;
         message = null;
+        selectedId = Guid.Empty;
+        choices = await EvaluatorsDAL.GetAllAsync();
         badge = Id is Guid id ? await BadgesDAL.GetBadgeByIdAsync(id) : new Badge();
 
         if (badge is null)
