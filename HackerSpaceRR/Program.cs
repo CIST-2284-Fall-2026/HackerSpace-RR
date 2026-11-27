@@ -1,3 +1,4 @@
+using HackerSpaceRR.Data.DALs;
 using Common.DAL;
 using Common.Interfaces;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -16,7 +17,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveWebAssemblyComponents()
     .AddAuthenticationStateSerialization();
 
-builder.Services.AddSingleton<IBadgesDAL, BadgesDALMock>();
+builder.Services.AddTransient<IBadgesDAL, BadgesDAL>();
 builder.Services.AddSingleton<IEvaluatorsDAL, EvaluatorsDALMock>();
 
 builder.Services.AddCascadingAuthenticationState();
@@ -31,7 +32,7 @@ builder.Services.AddAuthentication(options =>
     .AddIdentityCookies();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
+builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
