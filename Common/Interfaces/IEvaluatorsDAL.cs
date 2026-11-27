@@ -4,7 +4,7 @@ namespace Common.Interfaces;
 
 public interface IEvaluatorsDAL
 {
-    IReadOnlyList<Evaluator> GetAll();
-    void Save(Evaluator evaluator);
-    void Delete(Guid id);
+    Task<List<Evaluator>> GetAllAsync();
+    Task SaveAsync(Evaluator evaluator);
+    Task DeleteAsync(Guid id);
 }

@@ -10,4 +10,5 @@ public record Evaluator
     [Required, EmailAddress]
     public string Email { get; set; } = "";
     public string Background { get; set; } = "";
+    public List<Badge> Badges { get; set; } = [];
 }

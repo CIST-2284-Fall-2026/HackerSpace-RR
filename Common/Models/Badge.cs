@@ -19,4 +19,5 @@ public class Badge
     public string TurnInInstructions { get; set; } = string.Empty;
 
     public bool IsVisible { get; set; } = false;
+    public List<Evaluator> Evaluators { get; set; } = [];
 }
