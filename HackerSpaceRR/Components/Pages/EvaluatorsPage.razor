@@ -2,6 +2,7 @@
 @rendermode InteractiveServer
 @using HackerSpaceRR.Components.Shared
 @using HackerSpaceRR.Components.Dialogs
+@inject IBadgesDAL BadgesDAL
 @inject IEvaluatorsDAL EvaluatorsDAL
 
 <PageTitle>Evaluators</PageTitle>
@@ -25,7 +26,30 @@
             <label class="form-label d-block">Name <InputText class="form-control" @bind-Value="draft.Name" /></label>
             <label class="form-label d-block">Email <InputText class="form-control" type="email" @bind-Value="draft.Email" /></label>
             <label class="form-label d-block">Background <InputTextArea class="form-control" @bind-Value="draft.Background" /></label>
-            <button type="submit" class="btn btn-primary">Save</button>
+            <fieldset class="mb-3">
+            <legend>Badges for this evaluator</legend>
+            <ul>
+                @foreach (var item in draft.Badges)
+                {
+                    <li>@item.Title
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                @onclick="() => draft.Badges.Remove(item)">Remove</button>
+                    </li>
+                }
+            </ul>
+            <label>Select badge
+                <select class="form-select" @bind="selectedId">
+                    <option value="@Guid.Empty">Choose badge</option>
+                    @foreach (var option in choices.Where(x => !draft.Badges.Any(y => y.Id == x.Id)))
+                    {
+                        <option value="@option.Id">@option.Title</option>
+                    }
+                </select>
+            </label>
+            <button type="button" class="btn btn-secondary" @onclick="AddAssignment">Add badge</button>
+        </fieldset>
+
+        <button type="submit" class="btn btn-primary">Save</button>
             <button type="button" class="btn btn-secondary" @onclick="() => draft = null">Cancel</button>
         </EditForm>
     </Modal>
@@ -38,13 +62,35 @@
 
 @code {
     private IReadOnlyList<Evaluator> evaluators = [];
+    private List<Badge> choices = [];
+    private Guid selectedId;
+    private void AddAssignment()
+    {
+        var choice = choices.FirstOrDefault(x => x.Id == selectedId);
+        if (draft is not null && choice is not null && !draft.Badges.Any(x => x.Id == choice.Id))
+            draft.Badges.Add(choice);
+        selectedId = Guid.Empty;
+    }
+
     private Evaluator? draft;
     private Evaluator? pendingDelete;
 
-    protected override async Task OnInitializedAsync() => await Reload();
+    protected override async Task OnInitializedAsync()
+    {
+        await Reload();
+        choices = await BadgesDAL.GetBadgesAsync();
+    }
     private async Task Reload() => evaluators = await EvaluatorsDAL.GetAllAsync();
-    private void Add() => draft = new();
-    private void Edit(Evaluator person) => draft = person with { };
+    private void Add()
+    {
+        selectedId = Guid.Empty;
+        draft = new();
+    }
+    private void Edit(Evaluator person)
+    {
+        selectedId = Guid.Empty;
+        draft = person with { Badges = [.. person.Badges] };
+    }
 
     private async Task Save()
     {
