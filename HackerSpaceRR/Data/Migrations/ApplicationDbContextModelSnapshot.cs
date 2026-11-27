@@ -17,6 +17,21 @@ namespace HackerSpaceRR.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.8");
 
+            modelBuilder.Entity("BadgeEvaluator", b =>
+                {
+                    b.Property<Guid>("BadgesId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("EvaluatorsId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("BadgesId", "EvaluatorsId");
+
+                    b.HasIndex("EvaluatorsId");
+
+                    b.ToTable("BadgeEvaluator");
+                });
+
             modelBuilder.Entity("Common.Models.Badge", b =>
                 {
                     b.Property<Guid>("Id")
@@ -42,6 +57,30 @@ namespace HackerSpaceRR.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Badges");
+                });
+
+            modelBuilder.Entity("Common.Models.Evaluator", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Background")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Evaluators");
                 });
 
             modelBuilder.Entity("HackerSpaceRR.Data.ApplicationUser", b =>
@@ -256,6 +295,21 @@ namespace HackerSpaceRR.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("BadgeEvaluator", b =>
+                {
+                    b.HasOne("Common.Models.Badge", null)
+                        .WithMany()
+                        .HasForeignKey("BadgesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Common.Models.Evaluator", null)
+                        .WithMany()
+                        .HasForeignKey("EvaluatorsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

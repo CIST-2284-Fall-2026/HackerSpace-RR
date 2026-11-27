@@ -18,7 +18,7 @@ builder.Services.AddRazorComponents()
     .AddAuthenticationStateSerialization();
 
 builder.Services.AddTransient<IBadgesDAL, BadgesDAL>();
-builder.Services.AddSingleton<IEvaluatorsDAL, EvaluatorsDALMock>();
+builder.Services.AddTransient<IEvaluatorsDAL, EvaluatorsDAL>();
 
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityRedirectManager>();

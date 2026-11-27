@@ -41,28 +41,28 @@
     private Evaluator? draft;
     private Evaluator? pendingDelete;
 
-    protected override void OnInitialized() => Reload();
-    private void Reload() => evaluators = EvaluatorsDAL.GetAll();
+    protected override async Task OnInitializedAsync() => await Reload();
+    private async Task Reload() => evaluators = await EvaluatorsDAL.GetAllAsync();
     private void Add() => draft = new();
     private void Edit(Evaluator person) => draft = person with { };
 
-    private void Save()
+    private async Task Save()
     {
         if (draft is null)
             return;
 
-        EvaluatorsDAL.Save(draft);
+        await EvaluatorsDAL.SaveAsync(draft);
         draft = null;
-        Reload();
+        await Reload();
     }
 
-    private void Delete()
+    private async Task Delete()
     {
         if (pendingDelete is null)
             return;
 
-        EvaluatorsDAL.Delete(pendingDelete.Id);
+        await EvaluatorsDAL.DeleteAsync(pendingDelete.Id);
         pendingDelete = null;
-        Reload();
+        await Reload();
     }
 }

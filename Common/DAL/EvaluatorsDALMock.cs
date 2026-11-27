@@ -8,10 +8,10 @@ public sealed class EvaluatorsDALMock : IEvaluatorsDAL
 {
     private readonly ConcurrentDictionary<Guid, Evaluator> evaluators = new();
 
-    public IReadOnlyList<Evaluator> GetAll() =>
-        evaluators.Values.OrderBy(person => person.Name).Select(person => person with { }).ToArray();
+    public Task<List<Evaluator>> GetAllAsync() =>
+        Task.FromResult(evaluators.Values.OrderBy(person => person.Name).Select(person => person with { }).ToList());
 
-    public void Save(Evaluator evaluator)
+    public Task SaveAsync(Evaluator evaluator)
     {
         if (evaluator.Id == Guid.Empty)
         {
@@ -22,7 +22,12 @@ public sealed class EvaluatorsDALMock : IEvaluatorsDAL
         {
             evaluators.TryUpdate(evaluator.Id, evaluator with { }, current);
         }
+        return Task.CompletedTask;
     }
 
-    public void Delete(Guid id) => evaluators.TryRemove(id, out _);
+    public Task DeleteAsync(Guid id)
+    {
+        evaluators.TryRemove(id, out _);
+        return Task.CompletedTask;
+    }
 }
