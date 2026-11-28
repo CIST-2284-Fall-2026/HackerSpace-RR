@@ -67,3 +67,19 @@ I reviewed and tested the project myself to make sure the application builds and
 Randall Rojas  
 CNM  
 .NET II / C#
+
+## Competency 6 — Roles and default admin
+
+Startup creates the `Admin`, `Editors`, and `Evaluators` roles after applying
+database migrations. To create a local test admin, set both values through user
+secrets and start the app in Development from the solution folder:
+
+```powershell
+dotnet user-secrets set "SeedAdmin:Email" "admin@example.test" --project .\HackerSpaceRR
+dotnet user-secrets set "SeedAdmin:Password" "<choose a strong local password>" --project .\HackerSpaceRR
+dotnet run --project .\HackerSpaceRR
+```
+
+Sign in with those values. After the first successful launch, the user and role
+assignment are saved in SQLite. You can remove both bootstrap secrets. Without
+them, startup still creates the roles.
