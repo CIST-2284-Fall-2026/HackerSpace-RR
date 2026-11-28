@@ -2,6 +2,9 @@
 @page "/badge-edit"
 @page "/badge-edit/{Id:guid}"
 @rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin, Editors")]
+@inject AuthenticationStateProvider Authentication
 @inject IBadgesDAL BadgesDAL
 @inject IEvaluatorsDAL EvaluatorsDAL
 @inject NavigationManager Navigation
@@ -102,7 +105,7 @@ else
 
     private async Task HandleValidSubmit()
     {
-        if (badge is null)
+        if (badge is null || !await HackerSpaceRR.Data.EditAccess.CanEditAsync(Authentication))
         {
             return;
         }

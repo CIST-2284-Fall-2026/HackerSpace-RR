@@ -1,5 +1,8 @@
 @page "/evaluators"
 @rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin, Editors, Evaluators")]
+@inject AuthenticationStateProvider Authentication
 @using HackerSpaceRR.Components.Shared
 @using HackerSpaceRR.Components.Dialogs
 @inject IBadgesDAL BadgesDAL
@@ -8,12 +11,16 @@
 <PageTitle>Evaluators</PageTitle>
 <h1>Evaluators</h1>
 
-<button type="button" class="btn btn-primary mb-3" @onclick="Add">Add evaluator</button>
+<AuthorizeView Roles="Admin, Editors">
+    <button type="button" class="btn btn-primary mb-3" @onclick="Add">Add evaluator</button>
+</AuthorizeView>
 <ListView TModel="Evaluator" Items="evaluators">
     <ItemTemplate Context="person">
         <strong>@person.Name</strong> · @person.Email
-        <button type="button" class="btn btn-sm btn-primary ms-2" @onclick="() => Edit(person)">Edit</button>
-        <button type="button" class="btn btn-sm btn-outline-danger ms-1" @onclick="() => pendingDelete = person">Delete</button>
+        <AuthorizeView Roles="Admin, Editors">
+            <button type="button" class="btn btn-sm btn-primary ms-2" @onclick="() => Edit(person)">Edit</button>
+            <button type="button" class="btn btn-sm btn-outline-danger ms-1" @onclick="() => pendingDelete = person">Delete</button>
+        </AuthorizeView>
     </ItemTemplate>
 </ListView>
 
@@ -94,7 +101,7 @@
 
     private async Task Save()
     {
-        if (draft is null)
+        if (draft is null || !await HackerSpaceRR.Data.EditAccess.CanEditAsync(Authentication))
             return;
 
         await EvaluatorsDAL.SaveAsync(draft);
@@ -104,7 +111,7 @@
 
     private async Task Delete()
     {
-        if (pendingDelete is null)
+        if (pendingDelete is null || !await HackerSpaceRR.Data.EditAccess.CanEditAsync(Authentication))
             return;
 
         await EvaluatorsDAL.DeleteAsync(pendingDelete.Id);
