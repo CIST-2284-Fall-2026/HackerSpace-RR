@@ -19,6 +19,7 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddTransient<IBadgesDAL, BadgesDAL>();
 builder.Services.AddTransient<IEvaluatorsDAL, EvaluatorsDAL>();
+builder.Services.AddScoped<IUsersDAL, UsersDAL>();
 
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityRedirectManager>();
