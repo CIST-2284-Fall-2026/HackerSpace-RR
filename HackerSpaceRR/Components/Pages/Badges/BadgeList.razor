@@ -13,9 +13,13 @@ else
         {
             <li @key="badge.Id" class="list-group-item">
                 @badge.Title — @(badge.IsVisible ? "Published" : "In review")
-                <button type="button" class="btn btn-sm btn-primary ms-2" @onclick="() => OnEdit.InvokeAsync(badge.Id)">Edit</button>
+                <AuthorizeView Roles="Admin, Editors">
+                    <button type="button" class="btn btn-sm btn-primary ms-2" @onclick="() => OnEdit.InvokeAsync(badge.Id)">Edit</button>
+                </AuthorizeView>
                 <button type="button" class="btn btn-sm btn-outline-primary ms-1" @onclick="() => OnView.InvokeAsync(badge)">View</button>
-                <button type="button" class="btn btn-sm btn-outline-danger ms-1" @onclick="() => OnDelete.InvokeAsync(badge)">Delete</button>
+                <AuthorizeView Roles="Admin, Editors">
+                    <button type="button" class="btn btn-sm btn-outline-danger ms-1" @onclick="() => OnDelete.InvokeAsync(badge)">Delete</button>
+                </AuthorizeView>
             </li>
         }
     </ul>

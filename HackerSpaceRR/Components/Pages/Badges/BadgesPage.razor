@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @inject IBadgesDAL BadgesDAL
 @inject NavigationManager Navigation
+@inject AuthenticationStateProvider Authentication
 
 <PageTitle>Badges</PageTitle>
 <h1>Badges</h1>
@@ -10,7 +11,9 @@
 
 <BadgeList Items="badges" OnEdit="EditBadge" OnView="ViewBadge" OnDelete="RequestDelete" />
 
-<button type="button" class="btn btn-success mt-3" @onclick="CreateBadge">Create New Badge</button>
+<AuthorizeView Roles="Admin, Editors">
+    <button type="button" class="btn btn-success mt-3" @onclick="CreateBadge">Create New Badge</button>
+</AuthorizeView>
 
 <ConfirmDialog IsOpen="@(badgeToDelete is not null)" Title="Delete Badge"
                OnConfirm="ConfirmDelete" OnCancel="CancelDelete">
@@ -45,6 +48,9 @@
         }
 
         CancelDelete();
+        if (!await HackerSpaceRR.Data.EditAccess.CanEditAsync(Authentication))
+            return;
+
         await BadgesDAL.DeleteBadgeAsync(badge.Id);
         badges = await BadgesDAL.GetBadgesAsync();
 
