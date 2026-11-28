@@ -1,0 +1,157 @@
+@page "/admin/user-management"
+@using Common.DTOs
+@using Microsoft.AspNetCore.Authorization
+@using HackerSpaceRR.Components.Dialogs
+@using HackerSpaceRR.Components.Shared
+@attribute [Authorize(Roles = "Admin")]
+@rendermode InteractiveServer
+@inject IUsersDAL Users
+
+<PageTitle>User Management</PageTitle>
+<h1>User Management</h1>
+
+@if (error is not null)
+{
+    <p class="alert alert-danger" role="alert">@error</p>
+}
+
+<ListView TModel="UserDto" Items="accounts">
+    <ItemTemplate Context="account">
+        @account.Email
+        <button type="button" class="btn btn-sm btn-primary ms-2" disabled="@busy"
+                @onclick="() => EditUserAsync(account.Id)">Edit</button>
+        <button type="button" class="btn btn-sm btn-outline-danger ms-1" disabled="@busy"
+                @onclick="() => SelectForDeletion(account)">Delete</button>
+    </ItemTemplate>
+</ListView>
+<button type="button" class="btn btn-success mt-3" disabled="@busy" @onclick="AddUserAsync">
+    Add New User
+</button>
+
+@if (draft is UserDto user)
+{
+    <Modal Title="@(user.Id.Length == 0 ? "Add user" : "Edit user")">
+        <EditForm Model="user" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            @if (error is not null)
+            {
+                <p class="text-danger" role="alert">@error</p>
+            }
+
+            <label class="form-label d-block">
+                Email <InputText type="email" class="form-control" @bind-Value="user.Email" />
+            </label>
+            <label class="form-label d-block">
+                <InputCheckbox class="form-check-input" @bind-Value="user.EmailConfirmed" />
+                Email confirmed
+            </label>
+            <label class="form-label d-block">
+                Password <InputText type="password" class="form-control" @bind-Value="user.Password" />
+            </label>
+            <label class="form-label d-block">
+                Confirm password <InputText type="password" class="form-control" @bind-Value="user.ConfirmPassword" />
+            </label>
+            <fieldset class="mb-3">
+                <legend>Roles</legend>
+                @foreach (var role in user.RoleSelections)
+                {
+                    <label @key="role.RoleName" class="form-label d-block">
+                        <InputCheckbox class="form-check-input" @bind-Value="role.IsSelected" />
+                        @role.RoleName
+                    </label>
+                }
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary" disabled="@busy">Save</button>
+            <button type="button" class="btn btn-secondary" disabled="@busy" @onclick="CloseDialog">Cancel</button>
+        </EditForm>
+    </Modal>
+}
+
+<ConfirmDialog IsOpen="@(pendingDelete is not null)" Title="Delete user"
+               OnConfirm="DeleteAsync" OnCancel="CloseDialog">
+    <p>Delete the account for <strong>@(pendingDelete?.Email)</strong>?</p>
+</ConfirmDialog>
+
+@code {
+    private List<UserDto> accounts = [];
+    private UserDto? draft;
+    private UserDto? pendingDelete;
+    private string? error;
+    private bool busy;
+
+    protected override Task OnInitializedAsync() => RunAsync(ReloadAsync);
+
+    private async Task ReloadAsync() => accounts = await Users.GetAllUsersAsync();
+
+    private Task AddUserAsync() => RunAsync(async () => draft = await Users.CreateNewUserAsync());
+
+    private Task EditUserAsync(string id) => RunAsync(async () =>
+        draft = await Users.GetUserByIdAsync(id) ?? throw new InvalidOperationException("The user no longer exists."));
+
+    private void SelectForDeletion(UserDto account)
+    {
+        error = null;
+        pendingDelete = account;
+    }
+
+    private void CloseDialog()
+    {
+        draft = null;
+        pendingDelete = null;
+        error = null;
+    }
+
+    private Task SaveAsync() => RunAsync(async () =>
+    {
+        if (draft is not UserDto user)
+            return;
+
+        if (user.Id.Length == 0)
+            await Users.AddUserAsync(user);
+        else
+            await Users.UpdateUserAsync(user);
+
+        CloseDialog();
+        await ReloadAsync();
+    });
+
+    private Task DeleteAsync() => RunAsync(async () =>
+    {
+        if (pendingDelete is not UserDto user)
+            return;
+
+        pendingDelete = null;
+        await Users.DeleteUserAsync(user.Id);
+        await ReloadAsync();
+    });
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        if (busy)
+            return;
+
+        busy = true;
+        error = null;
+        try
+        {
+            await action();
+        }
+        catch (InvalidOperationException exception)
+        {
+            error = exception.Message;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            CloseDialog();
+            accounts = [];
+            error = "The Admin role is required.";
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}
