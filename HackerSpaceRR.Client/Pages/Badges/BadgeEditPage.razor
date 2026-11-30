@@ -46,13 +46,18 @@ else
             <ul>
                 @foreach (var item in badge.Evaluators)
                 {
-                    <li>@item.Name
+                    <li>
+                        @item.Name
                         <button type="button" class="btn btn-sm btn-outline-danger"
-                                @onclick="() => badge.Evaluators.Remove(item)">Remove</button>
+                                @onclick="() => badge.Evaluators.Remove(item)">
+                            Remove
+                        </button>
                     </li>
                 }
             </ul>
-            <label>Select evaluator
+
+            <label>
+                Select evaluator
                 <select class="form-select" @bind="selectedId">
                     <option value="@Guid.Empty">Choose evaluator</option>
                     @foreach (var option in choices.Where(x => !badge.Evaluators.Any(y => y.Id == x.Id)))
@@ -76,39 +81,59 @@ else
 
     private List<Evaluator> choices = [];
     private Guid selectedId;
+    private Badge? badge;
+    private string? message;
+    private string heading => Id.HasValue ? "Edit Badge" : "Create Badge";
+
+    private Guid? requestedBadgeId;
+    private int loadVersion;
+    private int startedLoadVersion;
+
+    protected override void OnParametersSet()
+    {
+        if (loadVersion != 0 && requestedBadgeId == Id)
+            return;
+
+        requestedBadgeId = Id;
+        loadVersion++;
+        badge = null;
+        message = null;
+        choices = [];
+        selectedId = Guid.Empty;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (startedLoadVersion == loadVersion)
+            return;
+
+        var version = loadVersion;
+        startedLoadVersion = version;
+        var dto = await BadgesDAL.GetBadgeEditDtoAsync(requestedBadgeId ?? Guid.Empty);
+
+        // Ignore a response if the user has already opened a different badge.
+        if (version != loadVersion)
+            return;
+
+        choices = dto?.Evaluators ?? [];
+        badge = dto?.Badge;
+        message = badge is null ? "Badge not found." : null;
+        StateHasChanged();
+    }
+
     private void AddAssignment()
     {
         var choice = choices.FirstOrDefault(x => x.Id == selectedId);
         if (badge is not null && choice is not null && !badge.Evaluators.Any(x => x.Id == choice.Id))
             badge.Evaluators.Add(choice);
+
         selectedId = Guid.Empty;
-    }
-
-    private Badge? badge;
-    private string? message;
-    private string heading => Id.HasValue ? "Edit Badge" : "Create Badge";
-
-    protected override async Task OnParametersSetAsync()
-    {
-        badge = null;
-        message = null;
-        selectedId = Guid.Empty;
-        var dto = await BadgesDAL.GetBadgeEditDtoAsync(Id ?? Guid.Empty);
-        choices = dto?.Evaluators ?? [];
-        badge = dto?.Badge;
-
-        if (badge is null)
-        {
-            message = "Badge not found.";
-        }
     }
 
     private async Task HandleValidSubmit()
     {
         if (badge is null || !await EditAccess.CanEditAsync(Authentication))
-        {
             return;
-        }
 
         if (badge.Id == Guid.Empty)
         {

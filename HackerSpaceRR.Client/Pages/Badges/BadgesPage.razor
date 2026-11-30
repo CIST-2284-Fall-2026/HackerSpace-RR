@@ -27,25 +27,28 @@
     private Badge? selectedBadge;
     private Badge? badgeToDelete;
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (!firstRender)
+            return;
+
         badges = await BadgesDAL.GetAllAsync();
+        StateHasChanged();
     }
 
     private void CreateBadge() => Navigation.NavigateTo("/badge-edit");
 
     private void EditBadge(Guid id) => Navigation.NavigateTo($"/badge-edit/{id}");
 
-    private async Task ViewBadge(Badge badge) => selectedBadge = await BadgeViewDAL.GetByIdAsync(badge.Id);
+    private async Task ViewBadge(Badge badge) =>
+        selectedBadge = await BadgeViewDAL.GetByIdAsync(badge.Id);
 
     private void RequestDelete(Badge badge) => badgeToDelete = badge;
 
     private async Task ConfirmDelete()
     {
         if (badgeToDelete is not Badge badge)
-        {
             return;
-        }
 
         CancelDelete();
         if (!await EditAccess.CanEditAsync(Authentication))
@@ -55,9 +58,7 @@
         badges = await BadgesDAL.GetAllAsync();
 
         if (selectedBadge?.Id == badge.Id)
-        {
             selectedBadge = null;
-        }
     }
 
     private void CancelDelete() => badgeToDelete = null;

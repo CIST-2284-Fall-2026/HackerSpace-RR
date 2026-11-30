@@ -80,7 +80,14 @@
     private Evaluator? draft;
     private Evaluator? pendingDelete;
 
-    protected override Task OnInitializedAsync() => Reload();
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        await Reload();
+        StateHasChanged();
+    }
 
     private async Task Reload()
     {
