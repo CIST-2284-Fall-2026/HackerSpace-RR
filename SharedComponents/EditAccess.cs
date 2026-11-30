@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Components.Authorization;
 
-namespace HackerSpaceRR.Data;
+namespace SharedComponents;
 
-internal static class EditAccess
+public static class EditAccess
 {
     public static async Task<bool> CanEditAsync(AuthenticationStateProvider authentication)
     {

@@ -4,7 +4,6 @@
 @attribute [Authorize(Roles = "Admin, Editors, Evaluators")]
 @inject AuthenticationStateProvider Authentication
 @using SharedComponents
-@using HackerSpaceRR.Components.Dialogs
 @inject IBadgesDAL BadgesDAL
 @inject IEvaluatorsDAL EvaluatorsDAL
 
@@ -101,7 +100,7 @@
 
     private async Task Save()
     {
-        if (draft is null || !await HackerSpaceRR.Data.EditAccess.CanEditAsync(Authentication))
+        if (draft is null || !await EditAccess.CanEditAsync(Authentication))
             return;
 
         await EvaluatorsDAL.SaveAsync(draft);
@@ -111,7 +110,7 @@
 
     private async Task Delete()
     {
-        if (pendingDelete is null || !await HackerSpaceRR.Data.EditAccess.CanEditAsync(Authentication))
+        if (pendingDelete is null || !await EditAccess.CanEditAsync(Authentication))
             return;
 
         await EvaluatorsDAL.DeleteAsync(pendingDelete.Id);

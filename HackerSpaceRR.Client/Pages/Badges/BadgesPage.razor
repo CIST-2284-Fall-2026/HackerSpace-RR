@@ -1,6 +1,5 @@
 @page "/badges"
-@using HackerSpaceRR.Components.Dialogs
-@rendermode InteractiveServer
+@rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 @inject IBadgesDAL BadgesDAL
 @inject NavigationManager Navigation
 @inject AuthenticationStateProvider Authentication
@@ -48,7 +47,7 @@
         }
 
         CancelDelete();
-        if (!await HackerSpaceRR.Data.EditAccess.CanEditAsync(Authentication))
+        if (!await EditAccess.CanEditAsync(Authentication))
             return;
 
         await BadgesDAL.DeleteBadgeAsync(badge.Id);
