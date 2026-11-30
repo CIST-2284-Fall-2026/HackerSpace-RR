@@ -5,8 +5,7 @@
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(Roles = "Admin, Editors")]
 @inject AuthenticationStateProvider Authentication
-@inject IBadgesDAL BadgesDAL
-@inject IEvaluatorsDAL EvaluatorsDAL
+@inject IBadgeEditDAL BadgesDAL
 @inject NavigationManager Navigation
 
 <PageTitle>@heading</PageTitle>
@@ -94,8 +93,9 @@ else
         badge = null;
         message = null;
         selectedId = Guid.Empty;
-        choices = await EvaluatorsDAL.GetAllAsync();
-        badge = Id is Guid id ? await BadgesDAL.GetBadgeByIdAsync(id) : new Badge();
+        var dto = await BadgesDAL.GetBadgeEditDtoAsync(Id ?? Guid.Empty);
+        choices = dto?.Evaluators ?? [];
+        badge = dto?.Badge;
 
         if (badge is null)
         {
@@ -112,13 +112,13 @@ else
 
         if (badge.Id == Guid.Empty)
         {
-            await BadgesDAL.AddBadgeAsync(badge);
+            await BadgesDAL.AddAsync(badge);
         }
         else
         {
             try
             {
-                await BadgesDAL.UpdateBadgeAsync(badge);
+                await BadgesDAL.UpdateAsync(badge);
             }
             catch (KeyNotFoundException)
             {

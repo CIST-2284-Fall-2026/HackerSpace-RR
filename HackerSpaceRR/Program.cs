@@ -22,6 +22,10 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 
 builder.Services.AddTransient<IBadgesDAL, BadgesDAL>();
 builder.Services.AddTransient<IEvaluatorsDAL, EvaluatorsDAL>();
+builder.Services.AddTransient<IBadgeEditDAL, BadgeEditServerDAL>();
+builder.Services.AddTransient<IBadgeListDAL, BadgeListServerDAL>();
+builder.Services.AddTransient<IBadgeViewDAL, BadgeViewServerDAL>();
+builder.Services.AddTransient<IEvaluatorListDAL, EvaluatorListServerDAL>();
 builder.Services.AddScoped<IUsersDAL, UsersDAL>();
 
 builder.Services.AddCascadingAuthenticationState();

@@ -8,8 +8,9 @@ builder.Services.AddScoped(_ => new HttpClient
 {
     BaseAddress = new Uri(builder.HostEnvironment.BaseAddress)
 });
-builder.Services.AddScoped<IBadgesDAL, BadgesClientDAL>();
-builder.Services.AddScoped<IEvaluatorsDAL, EvaluatorsClientDAL>();
+builder.Services.AddScoped<IBadgeEditDAL, BadgeEditClientDAL>();
+builder.Services.AddScoped<IBadgeListDAL, BadgeListClientDAL>();
+builder.Services.AddScoped<IBadgeViewDAL, BadgeViewClientDAL>();
 
 builder.Services.AddAuthorizationCore();
 builder.Services.AddCascadingAuthenticationState();

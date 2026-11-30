@@ -1,6 +1,7 @@
 @page "/badges"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
-@inject IBadgesDAL BadgesDAL
+@inject IBadgeListDAL BadgesDAL
+@inject IBadgeViewDAL BadgeViewDAL
 @inject NavigationManager Navigation
 @inject AuthenticationStateProvider Authentication
 
@@ -28,14 +29,14 @@
 
     protected override async Task OnInitializedAsync()
     {
-        badges = await BadgesDAL.GetBadgesAsync();
+        badges = await BadgesDAL.GetAllAsync();
     }
 
     private void CreateBadge() => Navigation.NavigateTo("/badge-edit");
 
     private void EditBadge(Guid id) => Navigation.NavigateTo($"/badge-edit/{id}");
 
-    private void ViewBadge(Badge badge) => selectedBadge = badge;
+    private async Task ViewBadge(Badge badge) => selectedBadge = await BadgeViewDAL.GetByIdAsync(badge.Id);
 
     private void RequestDelete(Badge badge) => badgeToDelete = badge;
 
@@ -50,8 +51,8 @@
         if (!await EditAccess.CanEditAsync(Authentication))
             return;
 
-        await BadgesDAL.DeleteBadgeAsync(badge.Id);
-        badges = await BadgesDAL.GetBadgesAsync();
+        await BadgesDAL.DeleteAsync(badge.Id);
+        badges = await BadgesDAL.GetAllAsync();
 
         if (selectedBadge?.Id == badge.Id)
         {

@@ -4,8 +4,7 @@
 @attribute [Authorize(Roles = "Admin, Editors, Evaluators")]
 @inject AuthenticationStateProvider Authentication
 @using SharedComponents
-@inject IBadgesDAL BadgesDAL
-@inject IEvaluatorsDAL EvaluatorsDAL
+@inject IEvaluatorListDAL EvaluatorsDAL
 
 <PageTitle>Evaluators</PageTitle>
 <h1>Evaluators</h1>
@@ -81,12 +80,14 @@
     private Evaluator? draft;
     private Evaluator? pendingDelete;
 
-    protected override async Task OnInitializedAsync()
+    protected override Task OnInitializedAsync() => Reload();
+
+    private async Task Reload()
     {
-        await Reload();
-        choices = await BadgesDAL.GetBadgesAsync();
+        var dto = await EvaluatorsDAL.GetDtoAsync();
+        evaluators = dto.Evaluators;
+        choices = dto.Badges;
     }
-    private async Task Reload() => evaluators = await EvaluatorsDAL.GetAllAsync();
     private void Add()
     {
         selectedId = Guid.Empty;
