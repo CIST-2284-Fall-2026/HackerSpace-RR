@@ -22,10 +22,10 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 
 builder.Services.AddTransient<IBadgesDAL, BadgesDAL>();
 builder.Services.AddTransient<IEvaluatorsDAL, EvaluatorsDAL>();
-builder.Services.AddTransient<IBadgeEditDAL, BadgeEditServerDAL>();
-builder.Services.AddTransient<IBadgeListDAL, BadgeListServerDAL>();
+builder.Services.AddScoped<IBadgeEditDAL, BadgeEditServerDAL>();
+builder.Services.AddScoped<IBadgeListDAL, BadgeListServerDAL>();
 builder.Services.AddTransient<IBadgeViewDAL, BadgeViewServerDAL>();
-builder.Services.AddTransient<IEvaluatorListDAL, EvaluatorListServerDAL>();
+builder.Services.AddScoped<IEvaluatorListDAL, EvaluatorListServerDAL>();
 builder.Services.AddScoped<IUsersDAL, UsersDAL>();
 
 builder.Services.AddCascadingAuthenticationState();
@@ -33,10 +33,10 @@ builder.Services.AddScoped<IdentityRedirectManager>();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
 
 builder.Services.AddAuthentication(options =>
-    {
-        options.DefaultScheme = IdentityConstants.ApplicationScheme;
-        options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
-    })
+{
+    options.DefaultScheme = IdentityConstants.ApplicationScheme;
+    options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
+})
     .AddIdentityCookies();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
@@ -45,10 +45,10 @@ builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
-    {
-        options.SignIn.RequireConfirmedAccount = true;
-        options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
-    })
+{
+    options.SignIn.RequireConfirmedAccount = true;
+    options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
+})
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddSignInManager()

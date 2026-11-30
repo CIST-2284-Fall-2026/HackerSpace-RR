@@ -5,6 +5,16 @@ namespace HackerSpaceRR.Data.DALs;
 
 public sealed class BadgeListServerDAL(IBadgesDAL badges) : IBadgeListDAL
 {
-    public Task<List<Badge>> GetAllAsync() => badges.GetBadgesAsync();
-    public Task DeleteAsync(Guid id) => badges.DeleteBadgeAsync(id);
+    private List<Badge>? cachedBadges;
+
+    public async Task<List<Badge>> GetAllAsync()
+    {
+        return cachedBadges ??= await badges.GetBadgesAsync();
+    }
+
+    public async Task DeleteAsync(Guid id)
+    {
+        await badges.DeleteBadgeAsync(id);
+        cachedBadges = null;
+    }
 }
