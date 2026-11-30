@@ -3,7 +3,7 @@
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(Roles = "Admin, Editors, Evaluators")]
 @inject AuthenticationStateProvider Authentication
-@using HackerSpaceRR.Components.Shared
+@using SharedComponents
 @using HackerSpaceRR.Components.Dialogs
 @inject IBadgesDAL BadgesDAL
 @inject IEvaluatorsDAL EvaluatorsDAL
