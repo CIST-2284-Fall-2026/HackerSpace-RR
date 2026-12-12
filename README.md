@@ -75,9 +75,9 @@ database migrations. To create a local test admin, set both values through user
 secrets and start the app in Development from the solution folder:
 
 ```powershell
-dotnet user-secrets set "SeedAdmin:Email" "admin@example.test" --project .\HackerSpaceRR
-dotnet user-secrets set "SeedAdmin:Password" "<choose a strong local password>" --project .\HackerSpaceRR
-dotnet run --project .\HackerSpaceRR
+dotnet user-secrets set "SeedAdmin:Email" "admin@example.test" --project .\Server
+dotnet user-secrets set "SeedAdmin:Password" "<choose a strong local password>" --project .\Server
+dotnet run --project .\Server
 ```
 
 Sign in with those values. After the first successful launch, the user and role
